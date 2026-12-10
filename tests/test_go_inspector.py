@@ -29,14 +29,35 @@ test_env.test_data_dir = os.path.join(os.path.dirname(__file__), "data")
 
 def test_collect_and_parse_symbols_with_plain_windows_exe():
     go_binary = test_env.get_test_loc("plain_windows.exe")
-    with pytest.raises(Exception):
-        collect_and_parse_symbols(go_binary)
+    assert collect_and_parse_symbols(go_binary) == {}
 
 
 def test_collect_and_parse_symbols_with_plain_elf():
     go_binary = test_env.get_test_loc("plain_arm_gentoo_elf")
-    with pytest.raises(Exception):
-        collect_and_parse_symbols(go_binary)
+    assert collect_and_parse_symbols(go_binary) == {}
+
+
+def test_collect_and_parse_symbols_with_plain_macho_universal():
+    # Built with `clang -arch x86_64 -arch arm64` from an empty C `main()`
+    go_binary = test_env.get_test_loc("plain_macho_universal")
+    assert collect_and_parse_symbols(go_binary) == {}
+
+
+def test_collect_go_package_with_plain_elf():
+    go_binary = test_env.get_test_loc("plain_arm_gentoo_elf")
+    assert list(collect_go_package(go_binary)) == []
+
+
+def test_collect_and_parse_symbols_with_truncated_go_binary():
+    go_binary = test_env.get_test_loc("basic/app_lin_exe")
+    # The path is in the GoReSym error: it must not be taken for a non-Go binary
+    misleading_directory = Path(test_env.get_temp_dir()) / "no valid pclntab found"
+    misleading_directory.mkdir()
+    truncated_binary = misleading_directory / "app_lin_exe"
+    with open(go_binary, "rb") as source, open(truncated_binary, "wb") as truncated:
+        truncated.write(source.read(200_000))
+    with pytest.raises(Exception, match="unrecognized object file"):
+        collect_and_parse_symbols(truncated_binary)
 
 
 @pytest.mark.parametrize(

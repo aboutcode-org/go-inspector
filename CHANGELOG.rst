@@ -1,6 +1,11 @@
 Changelog
 =========
 
+v0.6.0 (2026-12-10)
+-------------------
+
+- fix: return an empty mapping for binaries that are not Go #24
+
 v0.5.0 (2024-11-05)
 -------------------
 

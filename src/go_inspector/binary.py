@@ -30,6 +30,9 @@ Extract symbols information from Go binaries using GoReSym.
 """
 LOG = logging.getLogger(__name__)
 
+# GoReSym output for binaries that are not Go, matched exactly: other errors include the path
+NOT_GO_BINARY_OUTPUT = '{"error": "Failed to parse file: no valid pclntab found"}'
+
 
 def get_goresym_location():
     curr_dir = dirname(abspath(__file__))
@@ -39,10 +42,11 @@ def get_goresym_location():
 def parse_go_binary(location, args=("-nofuncs",)):
     """
     Return a mapping of data extracted from a Go binary file at ``location``.
-    Return an empty mapping if there is no symbols or if this is not a binary.
+    Return an empty mapping if there is no symbols or if this is not a Go binary.
+    Return an empty mapping for universal Mach-O binaries: GoReSym cannot read them.
     Raise exceptions on errors.
     """
-    if not is_executable_binary(location):
+    if not is_executable_binary(location) or is_universal_macho(location):
         return {}
 
     goresym_args = list(args) + [location]
@@ -58,7 +62,10 @@ def parse_go_binary(location, args=("-nofuncs",)):
         )
 
         if rc != 0:
-            raise Exception(open(stdo).read() + "\n\n" + open(err).read())
+            goresym_output = open(stdo).read()
+            if goresym_output.strip() == NOT_GO_BINARY_OUTPUT:
+                return {}
+            raise Exception(goresym_output + "\n\n" + open(err).read())
 
         with open(stdo) as syms:
             return json.load(syms)
@@ -261,6 +268,14 @@ def is_macho(location):
     return t.filetype_file.lower().startswith("mach-o") or t.mimetype_file.lower().startswith(
         "application/x-mach-binary"
     )
+
+
+def is_universal_macho(location):
+    """
+    Return True if the file at ``location`` is a universal (fat) Mach-O, which GoReSym cannot
+    read.
+    """
+    return get_type(location).filetype_file.lower().startswith("mach-o universal binary")
 
 
 def is_executable_binary(location):

@@ -1,6 +1,13 @@
 Changelog
 =========
 
+v0.7.0 (2026-12-22)
+-------------------
+
+- feat: support Linux arm64 with a bundled aarch64 GoReSym #28
+- Build GoReSym with a pinned Go toolchain and check the executables against the
+  checksums recorded in their ABOUT files.
+
 v0.6.0 (2026-12-10)
 -------------------
 

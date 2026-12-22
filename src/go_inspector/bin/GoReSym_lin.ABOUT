@@ -5,4 +5,5 @@ package_url: pkg:github/mandiant/GoReSym@3.0.1
 copyright: Copyright (c) 2022 MANDIANT
 license_expression: mit
 license_text_file: GoReSym_lin.LICENSE
-notes: this is built from the source files contained in the go-inspector/lib-src directory
+checksum_sha256: 293148b414b7ac3e5b74d96317dca355c237bfd63e7b181644db5ed08e7a8d75
+notes: this is built with Go 1.27.5 by build.sh from the source files contained in the go-inspector/lib-src directory

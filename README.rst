@@ -11,8 +11,11 @@ To install and use:
 
 The JSON output will contain various dependencies and symbols found in Go binaries if any.
 
-A Go compiler is required to build go-inspector. Install Go from
-https://go.dev/doc/install or from a package manager.
+go-inspector runs on Linux x86_64 and aarch64.
+
+Go 1.21 or later is required to build go-inspector: it downloads the pinned Go
+toolchain of ``build.sh``. Install Go from https://go.dev/doc/install or from a
+package manager.
 
 - License: Apache-2.0 AND MIT AND BSD-3-Clause WITH LicenRef-scancode-google-patent-license-golang
 - Copyright (c) nexB Inc., AboutCode, Mandiant, The Go Authors, Elliot Chance and others.

@@ -11,6 +11,7 @@
 import json
 import logging
 import os
+import platform
 from os.path import abspath
 from os.path import dirname
 from os.path import join
@@ -34,9 +35,29 @@ LOG = logging.getLogger(__name__)
 NOT_GO_BINARY_OUTPUT = '{"error": "Failed to parse file: no valid pclntab found"}'
 
 
+GORESYM_FILENAME_BY_LINUX_MACHINE = {
+    "x86_64": "GoReSym_lin",
+    "aarch64": "GoReSym_lin_arm64",
+}
+
+
 def get_goresym_location():
+    """
+    Return the location of the bundled GoReSym executable for the current platform.
+    Raise an Exception on platforms without a bundled GoReSym executable.
+    """
+    system = platform.system()
+    machine = platform.machine()
+    filename = GORESYM_FILENAME_BY_LINUX_MACHINE.get(machine)
+    if system != "Linux" or not filename:
+        supported_machines = ", ".join(GORESYM_FILENAME_BY_LINUX_MACHINE)
+        raise Exception(
+            f"GoReSym is not available on {system} {machine}: "
+            f"only Linux on {supported_machines} is supported."
+        )
+
     curr_dir = dirname(abspath(__file__))
-    return join(curr_dir, "bin", "GoReSym_lin")
+    return join(curr_dir, "bin", filename)
 
 
 def parse_go_binary(location, args=("-nofuncs",)):

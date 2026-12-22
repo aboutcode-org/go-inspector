@@ -13,15 +13,6 @@ PYTHON_EXE?=python3
 VENV=venv
 ACTIVATE?=. ${VENV}/bin/activate;
 
-ARCH := $(shell uname -m)
-ifeq ($(ARCH),aarch64)
-	PLAT_NAME := "manylinux2014_aarch64"
-	GOARCH := "arm64"
-else
-	PLAT_NAME := "manylinux1_x86_64"
-	GOARCH := "amd64"
-endif
-
 conf:
 	@echo "-> Install dependencies"
 	./configure
@@ -66,8 +57,8 @@ docs-check:
 	@${ACTIVATE} sphinx-build -E -W -b linkcheck docs/source docs/_build/
 
 build:
-	rm -f src/go_inspector/bin/GoReSym_lin
+	rm -f src/go_inspector/bin/GoReSym_lin src/go_inspector/bin/GoReSym_lin_arm64
 	python setup.py clean --all sdist
-	GOOS=linux GOARCH=$(GOARCH) python setup.py clean --all bdist_wheel --python-tag py3 --plat-name $(PLAT_NAME)
+	python setup.py clean --all bdist_wheel --python-tag py3
 
 .PHONY: conf dev check valid clean test docs docs-check build

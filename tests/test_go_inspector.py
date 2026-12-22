@@ -10,7 +10,9 @@
 
 import json
 import os
+import re
 from pathlib import Path
+from unittest import mock
 
 import pytest
 from commoncode.testcase import FileDrivenTesting
@@ -19,12 +21,52 @@ from scancode.cli_test_utils import check_json_scan
 from scancode.cli_test_utils import run_scan_click
 from scancode_config import REGEN_TEST_FIXTURES
 
+from go_inspector import binary
 from go_inspector.binary import _collect_go_package_from_data
 from go_inspector.binary import collect_and_parse_symbols
 from go_inspector.binary import collect_go_package
+from go_inspector.binary import get_goresym_location
 
 test_env = FileDrivenTesting()
 test_env.test_data_dir = os.path.join(os.path.dirname(__file__), "data")
+
+
+@pytest.mark.parametrize(
+    "machine, filename",
+    [
+        ("x86_64", "GoReSym_lin"),
+        ("aarch64", "GoReSym_lin_arm64"),
+    ],
+)
+def test_get_goresym_location_selects_the_linux_machine_executable(machine, filename):
+    with (
+        mock.patch("platform.system", return_value="Linux"),
+        mock.patch("platform.machine", return_value=machine),
+    ):
+        location = Path(get_goresym_location())
+    assert location.relative_to(Path(binary.__file__).parent) == Path("bin", filename)
+    assert location.is_file()
+
+
+@pytest.mark.parametrize(
+    "system, machine",
+    [
+        ("Linux", "ppc64le"),
+        ("Darwin", "arm64"),
+        ("Darwin", "x86_64"),
+    ],
+)
+def test_get_goresym_location_raises_on_unsupported_platform(system, machine):
+    expected_message = (
+        f"GoReSym is not available on {system} {machine}: "
+        "only Linux on x86_64, aarch64 is supported."
+    )
+    with (
+        mock.patch("platform.system", return_value=system),
+        mock.patch("platform.machine", return_value=machine),
+        pytest.raises(Exception, match=re.escape(expected_message)),
+    ):
+        get_goresym_location()
 
 
 def test_collect_and_parse_symbols_with_plain_windows_exe():
@@ -77,7 +119,7 @@ def test_collect_and_parse_symbols_with_mini_go_app_linux(exe_path):
 
 
 def test_collect_and_parse_symbols_with_large_go_app_linux():
-    go_binary = Path(test_env.test_data_dir).parent.parent / "src/go_inspector/bin/GoReSym_lin"
+    go_binary = test_env.get_test_loc("GoReSym_lin")
     expected = test_env.get_test_loc(
         f"GoReSym_lin-collect_and_parse_symbols.json", must_exist=False
     )
@@ -95,7 +137,7 @@ def test_scancode_plugin_with_go_symbol_option():
 
 
 def test_collect_go_package_with_large_go_app_linux():
-    go_binary = Path(test_env.test_data_dir).parent.parent / "src/go_inspector/bin/GoReSym_lin"
+    go_binary = test_env.get_test_loc("GoReSym_lin")
     expected = test_env.get_test_loc("packages/GoReSym_lin-expected.json", must_exist=False)
     results = [p.to_dict() for p in collect_go_package(location=go_binary)]
     check_json(expected, results, regen=REGEN_TEST_FIXTURES)

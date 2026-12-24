@@ -105,7 +105,7 @@ def repository_download_url(purl):
         nsname = get_nsname(purl)
         ensname = escape_path(nsname)
         eversion = escape_path(version)
-        return f"https://proxy.golang.org/cloud.google.com/go/monitoring/@v/v1.17.0.zip"
+        return f"https://proxy.golang.org/{ensname}/@v/{eversion}.zip"
 
 
 def create_pseudo_version(vcs_commit, vcs_time):

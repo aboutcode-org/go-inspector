@@ -167,7 +167,7 @@
       }
     ],
     "repository_homepage_url": "https://pkg.go.dev/github.com/mandiant/GoReSym@442bc5b83d5aeff2b7a27937ec82b63277bc8f7c",
-    "repository_download_url": "https://proxy.golang.org/cloud.google.com/go/monitoring/@v/v1.17.0.zip",
+    "repository_download_url": "https://proxy.golang.org/github.com/mandiant/!go!re!sym/@v/442bc5b83d5aeff2b7a27937ec82b63277bc8f7c.zip",
     "api_data_url": null,
     "datasource_id": "golang_binary",
     "purl": "pkg:golang/github.com/mandiant/GoReSym@442bc5b83d5aeff2b7a27937ec82b63277bc8f7c"

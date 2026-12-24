@@ -30,8 +30,10 @@ def repository_homepage_url(purl):
 
 def get_vcs_segments(purl):
     nsname = get_nsname(purl)
-    if nsname.startswith(("github.com", "gitlab.com")):
-        segments = nsname.strip("/").split("/")
+    segments = nsname.strip("/").split("/")
+    # The host must be exactly github.com or gitlab.com, not just start with it
+    # (as in github.company.io or gitlab.com.example.net).
+    if segments[0] in ("github.com", "gitlab.com"):
         if len(segments) >= 3:
             typ, _, _ = segments[0].partition(".")
             ns = segments[1]
